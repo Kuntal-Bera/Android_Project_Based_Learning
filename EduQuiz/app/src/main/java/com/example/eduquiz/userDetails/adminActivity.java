@@ -110,48 +110,7 @@ public class adminActivity extends AppCompatActivity {
                 });
     }
 
-    private void showSetupAdminDialog() {
-        String email = binding.etAdminEmail.getText().toString().trim();
-        String password = binding.etAdminPassword.getText().toString().trim();
-
-        if (TextUtils.isEmpty(email) || TextUtils.isEmpty(password) || password.length() < 6) {
-            Toast.makeText(this, "Please enter desired admin email and password (min 6 chars) in the fields above first.", Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        new AlertDialog.Builder(this)
-                .setTitle("Register New Administrator")
-                .setMessage("Register " + email + " as an authorized administrator in QuizMaster?")
-                .setPositiveButton("Create Admin", (dialog, which) -> {
-                    setLoading(true);
-                    FirebaseHelper.getAuth().createUserWithEmailAndPassword(email, password)
-                            .addOnCompleteListener(task -> {
-                                if (task.isSuccessful()) {
-                                    FirebaseUser user = FirebaseHelper.getAuth().getCurrentUser();
-                                    if (user != null) {
-                                        Admin admin = new Admin(user.getUid(), email, "admin");
-                                        FirebaseHelper.adminsRef().child(user.getUid()).setValue(admin)
-                                                .addOnCompleteListener(dbTask -> {
-                                                    setLoading(false);
-                                                    Toast.makeText(this, "Admin registered successfully!", Toast.LENGTH_SHORT).show();
-                                                    Intent intent = new Intent(this, AdminDashboardActivity.class);
-                                                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                                    startActivity(intent);
-                                                    finish();
-                                                });
-                                    } else {
-                                        setLoading(false);
-                                    }
-                                } else {
-                                    setLoading(false);
-                                    String msg = task.getException() != null ? task.getException().getMessage() : "Setup failed";
-                                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
-                                }
-                            });
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
-    }
+   
 
     private void setLoading(boolean loading) {
         binding.progressbar.setVisibility(loading ? View.VISIBLE : View.GONE);
